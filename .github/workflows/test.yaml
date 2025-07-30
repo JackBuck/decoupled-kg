@@ -25,6 +25,7 @@ jobs:
         channels: conda-forge
         channel-priority: strict
     - name: Cache conda packages
+      id: cache-conda
       uses: actions/cache@v4
       env:
         # Increase this value to reset cache if conda packages are changed
@@ -33,6 +34,7 @@ jobs:
         path: ~/conda_pkgs_dir
         key: conda-${{ runner.os }}-${{ env.CACHE_NUMBER }}
     - name: Cache pip packages
+      id: cache-pip
       uses: actions/cache@v4
       env:
         # Increase this value to reset cache even if requirements.txt didn't
@@ -41,10 +43,13 @@ jobs:
       with:
         path: ~/.cache/pip
         key: pip-${{ runner.os }}-${{ env.CACHE_NUMBER }}-${{ hashFiles('requirements.txt') }}
-    - name: Install dependencies
+    - name: Install PyGMO
+      shell: bash -l {0}
+      run: conda install --yes --channel conda-forge pygmo=2.18.0
+      if: steps.cache-conda.outputs.cache-hit != 'true'
+    - name: Install pip dependencies
       shell: bash -l {0}
       run: |
-        conda install --yes --channel conda-forge pygmo=2.18.0
         python -m pip install --upgrade pip
         pip install -r requirements.txt
     - name: Pytest
