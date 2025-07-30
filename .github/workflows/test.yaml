@@ -28,6 +28,7 @@ jobs:
         activate-environment: test-env
         channels: conda-forge
         channel-priority: strict
+        use-only-tar-bz2: true
     - name: Cache conda packages
       id: cache-conda
       uses: actions/cache@v4
