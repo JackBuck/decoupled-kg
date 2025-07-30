@@ -16,17 +16,36 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
-    - name: Set up Python 3.9
-      uses: actions/setup-python@v4
+    - name: Set up Miniconda with Python 3.9
+      uses: conda-incubator/setup-miniconda@v3
       with:
-        python-version: "3.9"
-        cache: "pip"
+        python-version: 3.9
+        auto-update-conda: true
+        activate-environment: test-env
+        channels: conda-forge
+        channel-priority: strict
+    - name: Cache conda packages
+      uses: actions/cache@v4
+      with:
+        path: ~/.conda/pkgs
+        key: conda-${{ runner.os }}-pygmo-2.18.0
+        restore-keys: |
+          conda-${{ runner.os }}-
+    - name: Cache pip packages
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/pip
+        key: pip-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+        restore-keys: |
+          pip-${{ runner.os }}-
     - name: Install dependencies
+      shell: bash -l {0}
       run: |
+        conda install --yes --channel conda-forge pygmo=2.18.0
         python -m pip install --upgrade pip
         pip install -r requirements.txt
-        pip install pygmo==2.18.0
     - name: Pytest
+      shell: bash -l {0}
       working-directory: ./src
       run: |
         python -m pytest ../tests
