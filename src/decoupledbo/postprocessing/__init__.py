@@ -10,4 +10,5 @@ from .plot import (
     plot_mean_metrics_comparison,
     plot_pareto_front,
     plot_pareto_fronts_for_several_iterations,
+    plot_pareto_fronts_legend_only,
 )
