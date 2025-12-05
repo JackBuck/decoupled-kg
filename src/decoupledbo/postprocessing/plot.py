@@ -3,6 +3,7 @@
 import copy
 import math
 
+import matplotlib as mpl
 import pandas as pd
 import seaborn as sns
 import torch
@@ -216,6 +217,34 @@ def plot_pareto_fronts_for_several_iterations(
         ax.tick_params(left=True, labelleft=True, bottom=True, labelbottom=True)
         ax.set_xlabel("First objective, $f_1$")
         ax.set_ylabel("Second objective, $f_2$")
+
+    return fig
+
+
+def plot_pareto_fronts_legend_only():
+    entries = [
+        ("black", "True Pareto front"),
+        (PALETTE[1], "Predicted Pareto front"),
+        (PALETTE[0], "Image of predicted Pareto set"),
+    ]
+
+    handles = [
+        mpl.lines.Line2D(
+            [], [], linestyle="", marker=".", markersize=10, color=c, label=l
+        )
+        for c, l in entries
+    ]
+
+    fig, ax = plt.subplots(figsize=(11, 1))
+    ax.legend(handles=handles, loc="center", ncol=len(entries))
+    ax.axis("off")
+
+    # Shrink the figure to just the legend boundary
+    fig.canvas.draw()
+    bbox = (
+        ax.get_legend().get_window_extent().transformed(fig.dpi_scale_trans.inverted())
+    )
+    fig.set_size_inches(bbox.width, bbox.height)
 
     return fig
 
